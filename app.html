@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deal Lab: Utah Case Challenge</title>
+<title>Wyatt's Deal Lab: Real Estate Case Challenge</title>
 <style>
   :root {
     --ink: #22303a;
@@ -152,10 +152,11 @@
 <body>
 
 <header>
-  <h1>Deal <span>Lab</span> · Utah Case Challenge</h1>
+  <h1>Wyatt's Deal <span>Lab</span> · Case Challenge</h1>
   <nav>
     <a href="scratch.html">Utah Tracker</a>
     <a href="index.html">Home</a>
+    <a href="https://www.linkedin.com/in/wyatt-harris-byu/" target="_blank" rel="noopener">LinkedIn</a>
   </nav>
 </header>
 
@@ -165,14 +166,16 @@
   <section id="startScreen" class="panel">
     <span class="tag">Real estate case competition</span>
     <h2>Can you underwrite a Utah deal under pressure?</h2>
-    <p>You've just joined a real estate investment firm in Provo. The managing partner drops six deal memos on your desk, from Orem to St. George. Each one hides a trap that trips up beginner investors.</p>
+    <p>Every case in here comes from something I've actually worked on: adjusting comps on appraisal reports, the BYU Real Estate Case Competition, a grocery-anchored retail case model, and a Reno medical office building I underwrote at my internship. You're the new analyst. The managing partner drops nine deal memos on your desk, and each one hides a trap that trips up beginner investors.</p>
     <ul class="intro-list">
       <li><strong>90 seconds per case.</strong> Faster answers earn a time bonus.</li>
       <li><strong>100 points</strong> for a correct answer, plus 1 point for every second left.</li>
       <li><strong>Hints cost 30 points.</strong> Use them wisely.</li>
+      <li><strong>Hot streak:</strong> every correct answer in a row adds a +25 streak bonus. One miss resets it.</li>
+      <li><strong>Case 9 is the final boss</strong>, the Reno medical office deal, worth double points.</li>
       <li>After each case, the "judges" explain the concept so you learn it either way.</li>
     </ul>
-    <p>The big idea you'll practice: <strong>NOI (net operating income)</strong> and the <strong>cap rate</strong>, the two numbers that drive how investors value income property.</p>
+    <p>The big ideas you'll practice: <strong>NOI</strong>, <strong>cap rates</strong>, <strong>comp adjustments</strong> and <strong>cash-on-cash return</strong>, the numbers I use every week to value property.</p>
     <p id="bestScore"></p>
     <div class="actions">
       <button class="btn" id="startBtn">Start the Competition</button>
@@ -183,9 +186,10 @@
   <!-- GAME SCREEN -->
   <section id="gameScreen" class="hidden">
     <div class="hud">
-      <div><small>Case</small><strong id="caseNum">1/6</strong></div>
+      <div><small>Case</small><strong id="caseNum">1/9</strong></div>
       <div><small>Time left</small><strong id="timer">90</strong></div>
       <div><small>Score</small><strong id="score">0</strong></div>
+      <div><small>Streak</small><strong id="streak">0</strong></div>
     </div>
     <div class="timebar"><div id="timebarFill"></div></div>
 
@@ -227,6 +231,9 @@
       <li><strong>NOT</strong> in NOI: mortgage payments, interest, depreciation, income taxes.</li>
       <li><strong>Cap Rate</strong> = NOI ÷ Value</li>
       <li><strong>Value</strong> = NOI ÷ Cap Rate</li>
+      <li><strong>Annual debt service</strong> = loan amount × loan constant</li>
+      <li><strong>Cash-on-cash</strong> = (NOI − debt service) ÷ equity invested</li>
+      <li><strong>Comp adjustments:</strong> adjust the COMP toward the subject. If the comp is better, subtract. If it's worse, add.</li>
     </ul>
   </section>
 
@@ -240,7 +247,7 @@
       <thead><tr><th>Case</th><th>Result</th><th style="text-align:right">Points</th></tr></thead>
       <tbody id="scoreRows"></tbody>
     </table>
-    <p><strong>Total: <span id="finalScore"></span></strong> out of a possible 1,140</p>
+    <p><strong>Total: <span id="finalScore"></span></strong> out of a possible <span id="maxScore"></span></p>
     <div class="actions">
       <button class="btn" id="againBtn">Play Again</button>
       <a class="btn secondary" style="text-decoration:none" href="scratch.html">Back to the Utah Tracker</a>
@@ -250,13 +257,31 @@
 </div>
 
 <footer>
-  Built by Wyatt Harris with help from AI · <a href="scratch.html">Utah Real Estate Investment Tracker</a> · <a href="index.html">Professional site</a>
+  Cases written by Wyatt Harris from his own appraisal, internship and case-competition work · built with help from AI · <a href="scratch.html">Utah Real Estate Investment Tracker</a> · <a href="index.html">Professional site</a>
 </footer>
 
 <script>
 const TIME_PER_CASE = 90;
 
 const cases = [
+  {
+    tag: "From my appraisal desk · Comp adjustments",
+    title: "Adjusting the Comp",
+    memo: `At Anchor Appraisals I adjust comparable sales on 25+ reports a week. Your subject is a <strong>2,000 sq ft</strong> home in Orem with no pool, in average condition.
+      <table>
+        <tr><td>Comp sale price</td><td>$510,000</td></tr>
+        <tr><td>Comp size</td><td>1,850 sq ft (adjust $60 per sq ft)</td></tr>
+        <tr><td>Comp has a pool (subject doesn't)</td><td>$15,000</td></tr>
+        <tr><td>Comp condition is worse than subject</td><td>$8,000</td></tr>
+      </table>`,
+    question: "What is the comp's ADJUSTED sale price? (in dollars)",
+    type: "number",
+    answer: 512000,
+    tolerance: 0.005,
+    format: "money",
+    hint: "Adjust the comp to look like the subject. Comp is smaller: add. Comp has a pool the subject lacks: subtract. Comp is in worse shape: add.",
+    lesson: "Size: 150 sq ft × $60 = +$9,000. Pool: −$15,000. Condition: +$8,000. $510,000 + $9,000 − $15,000 + $8,000 = <strong>$512,000</strong>. The rule I use on every report: you always adjust the comp toward the subject, never the other way around."
+  },
   {
     tag: "Orem · Financing teaser",
     title: "The Triplex Twins",
@@ -358,7 +383,49 @@ const cases = [
     tolerance: 0.01,
     format: "money",
     hint: "Find the added NOI per year first (40 × $75 × 12), then divide by the cap rate.",
-    lesson: "Added NOI = 40 × $75 × 12 = $36,000/yr. Added value = $36,000 ÷ 0.06 = <strong>$600,000</strong>. Spending $400,000 to create $600,000 of value is the core of value-add investing, and it's the same strategy I underwrote in the BYU Real Estate Case Competition."
+    lesson: "Added NOI = 40 × $75 × 12 = $36,000/yr. Added value = $36,000 ÷ 0.06 = <strong>$600,000</strong>. Spending $400,000 to create $600,000 of value is the core of value-add investing, and it's the same strategy I underwrote in the BYU Real Estate Case Competition, where our team modeled a $33.5M, 274-unit value-add deal."
+  },
+  {
+    tag: "Concord, NC · Debt structuring",
+    title: "Christenbury Corners: Pick the Loan",
+    memo: `In my retail case model class, our team had to structure debt for a grocery-anchored shopping center. Simplified version: the center has an NOI of <strong>$1,200,000</strong>. The lender requires a <strong>debt service coverage ratio (DSCR) of at least 1.25x</strong>.
+      <table>
+        <tr><td>Loan A annual debt service</td><td>$1,020,000</td></tr>
+        <tr><td>Loan B annual debt service</td><td>$940,000</td></tr>
+        <tr><td>Loan C annual debt service</td><td>$900,000</td></tr>
+      </table>
+      Bigger loans mean less equity, which usually means a higher LP IRR, but only if the lender will approve it.`,
+    question: "Which is the BIGGEST loan the lender will approve?",
+    type: "choice",
+    choices: [
+      "Loan A ($1,020,000 debt service)",
+      "Loan B ($940,000 debt service)",
+      "Loan C ($900,000 debt service)",
+      "None of them pass"
+    ],
+    answer: 1,
+    hint: "DSCR = NOI ÷ annual debt service. Check each loan against 1.25x, starting with the biggest.",
+    lesson: "Loan A: $1.2M ÷ $1.02M = 1.18x, which fails. Loan B: $1.2M ÷ $0.94M = 1.28x, which passes. Loan C passes too at 1.33x, but it's smaller. <strong>Loan B</strong> is the biggest loan that clears 1.25x. In our team model the same tradeoff decided the structure: more leverage lifts LP IRR until the lender's coverage test says stop."
+  },
+  {
+    tag: "Reno, NV · Final boss · Double points",
+    title: "The North Hills Medical Office Building",
+    boss: true,
+    memo: `This one is modeled on a real deal I underwrote at my internship: a medical office building on N Hills Blvd in Reno. My manager's rule was simple: <strong>don't pay more than a price that gives an 8% cash-on-cash return on day one</strong>. (Numbers are simplified for the game.)
+      <table>
+        <tr><td>Year 1 NOI (from in-place medical leases)</td><td>$614,000</td></tr>
+        <tr><td>Loan</td><td>65% of purchase price</td></tr>
+        <tr><td>Loan constant (annual payment ÷ loan)</td><td>7.5%</td></tr>
+        <tr><td>Target day-1 cash-on-cash</td><td>8.0%</td></tr>
+      </table>
+      Ignore closing costs. Equity = the 35% you put down.`,
+    question: "What is the MAXIMUM purchase price that still hits 8% cash-on-cash? (in dollars)",
+    type: "number",
+    answer: 8000000,
+    tolerance: 0.01,
+    format: "money",
+    hint: "Call the price P. Debt service = 0.65P × 0.075. Equity = 0.35P. Set (NOI − debt service) ÷ equity = 0.08 and solve for P.",
+    lesson: "Debt service = 0.04875P and the 8% return on equity = 0.028P. So NOI has to cover 0.04875P + 0.028P = 0.07675P. P = $614,000 ÷ 0.07675 = <strong>$8,000,000</strong>. That's exactly how I worked the Reno model: put in the assumptions first, then back into the price that meets the investment thesis. Pay more than this and the deal misses the target."
   }
 ];
 
@@ -370,6 +437,8 @@ let timerId = null;
 let hintUsed = false;
 let answered = false;
 let results = [];
+let streak = 0;
+const STREAK_BONUS = 25;
 
 const $ = id => document.getElementById(id);
 
@@ -402,6 +471,8 @@ function startGame() {
   current = 0;
   score = 0;
   results = [];
+  streak = 0;
+  $("streak").textContent = 0;
   $("startScreen").classList.add("hidden");
   $("endScreen").classList.add("hidden");
   $("cheatSheet").classList.remove("open");
@@ -502,7 +573,13 @@ function finishCase(correct, reason, given) {
   let pts = 0;
   if (correct) {
     pts = 100 + Math.max(timeLeft, 0) - (hintUsed ? 30 : 0);
+    if (c.boss) pts *= 2;
+    pts += streak * STREAK_BONUS;
+    streak++;
+  } else {
+    streak = 0;
   }
+  $("streak").textContent = streak;
   score += pts;
   $("score").textContent = score;
   results.push({ title: c.title, correct, pts, hint: hintUsed });
@@ -517,7 +594,7 @@ function finishCase(correct, reason, given) {
   const fb = $("feedback");
   fb.className = "feedback " + (correct ? "good" : "bad");
   fb.innerHTML = `
-    <h3>${correct ? "✅ The judges are impressed! +" + pts : (reason ? "⏰ " + reason : "❌ Not quite.")}</h3>
+    <h3>${correct ? "✅ The judges are impressed! +" + pts + (streak > 1 ? " 🔥 " + streak + " in a row" : "") : (reason ? "⏰ " + reason : "❌ Not quite. Streak reset.")}</h3>
     ${!correct ? `<p><strong>Correct answer:</strong> ${answerText}</p>` : ""}
     <p><strong>Judges' notes:</strong> ${c.lesson}</p>`;
   fb.style.display = "block";
@@ -556,28 +633,39 @@ function endGame() {
     </tr>`).join("");
   $("scoreRows").innerHTML = rows;
   $("finalScore").textContent = score;
+  $("maxScore").textContent = maxPossible().toLocaleString("en-US");
 
   const correctCount = results.filter(r => r.correct).length;
   let title, text;
-  if (correctCount === 6 && score >= 900) {
-    title = "🏆 Case Competition Champion";
-    text = "Flawless and fast. You'd be the one presenting to the judges.";
-  } else if (correctCount >= 5) {
-    title = "🥈 Senior Analyst";
+  const n = cases.length;
+  const bossWon = results[n - 1] && results[n - 1].correct;
+  if (correctCount === n) {
+    title = "🏆 Managing Partner";
+    text = "Every case, including the Reno final boss. You'd be running the investment committee.";
+  } else if (correctCount >= n - 1 && bossWon) {
+    title = "💼 Vice President of Acquisitions";
+    text = "You priced the Reno deal right. That's the call that actually matters.";
+  } else if (correctCount >= n - 2) {
+    title = "📈 Senior Analyst";
     text = "Strong underwriting. One more pass on the judges' notes and you've got it.";
-  } else if (correctCount >= 3) {
-    title = "📊 Junior Analyst";
+  } else if (correctCount >= Math.ceil(n / 2)) {
+    title = "📊 Analyst";
     text = "You know the basics. Review the cheat sheet, especially what does and doesn't go in NOI.";
   } else {
-    title = "🏠 Intern in Training";
+    title = "🏠 Intern (that's where I started too)";
     text = "Everyone starts somewhere. Read the judges' notes and give it another shot.";
   }
   $("rankTitle").textContent = title;
-  $("rankText").textContent = `You solved ${correctCount} of 6 cases. ${text}`;
+  $("rankText").textContent = `You solved ${correctCount} of ${n} cases. ${text}`;
 
   const best = parseInt(safeGet("dealLabBest") || "0", 10);
   if (score > best) safeSet("dealLabBest", String(score));
   showBest();
+}
+
+function maxPossible() {
+  // perfect run: instant answers, no hints, streak bonus on every case
+  return cases.reduce((sum, c, i) => sum + (100 + TIME_PER_CASE) * (c.boss ? 2 : 1) + i * STREAK_BONUS, 0);
 }
 
 function toggleCheat() {
